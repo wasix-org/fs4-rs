@@ -72,6 +72,7 @@ pub fn lock_error() -> Error {
     Error::from_raw_os_error(rustix::io::Errno::WOULDBLOCK.raw_os_error())
 }
 
+#[cfg(not(all(target_os = "wasi", target_vendor = "wasmer")))]
 pub fn statvfs(path: impl AsRef<Path>) -> Result<FsStats> {
     match rustix::fs::statvfs(path.as_ref()) {
         Ok(stat) => Ok(FsStats {
@@ -82,4 +83,15 @@ pub fn statvfs(path: impl AsRef<Path>) -> Result<FsStats> {
         }),
         Err(e) => Err(std::io::Error::from_raw_os_error(e.raw_os_error())),
     }
+}
+
+// Since WASIX doesn't support statvfs, we return some random data.
+#[cfg(all(target_os = "wasi", target_vendor = "wasmer"))]
+pub fn statvfs(path: impl AsRef<Path>) -> Result<FsStats> {
+    Ok(FsStats {
+        free_space: 128 * 1024 * 1024 * 1024,
+        available_space: 128 * 1024 * 1024 * 1024,
+        total_space: 256 * 1024 * 1024 * 1024,
+        allocation_granularity: 64 * 1024,
+    })
 }

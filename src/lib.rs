@@ -122,9 +122,9 @@ macro_rules! cfg_async {
     }
 }
 
-#[cfg(unix)]
+#[cfg(any(unix, all(target_os = "wasi", target_vendor = "wasmer")))]
 mod unix;
-#[cfg(unix)]
+#[cfg(any(unix, all(target_os = "wasi", target_vendor = "wasmer")))]
 use unix as sys;
 
 #[cfg(windows)]
